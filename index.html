@@ -42,9 +42,17 @@ body {
   grid-column: 1 / -1;
 }
 
-.playlist-header,
-.playlist {
-  grid-column: 2;
+.player-layout {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 30px;
+  align-items: start;
+}
+
+.player-controls,
+.playlist-panel {
+  min-width: 0;
 }
 
 .header {
@@ -198,14 +206,8 @@ button {
 }
 
 @media (max-width: 640px) {
-  .player {
+  .player-layout {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .header,
-  .playlist-header,
-  .playlist {
-    grid-column: 1;
   }
 }
 </style>
@@ -220,58 +222,60 @@ button {
     <span class="status" id="status"></span>
   </div>
 
-  <div class="cover"></div>
+  <div class="player-layout">
+    <div class="player-controls">
+      <div class="cover"></div>
 
-  <div class="song-info">
-    <h3 id="title"></h3>
-    <p id="artist"></p>
+      <div class="song-info">
+        <h3 id="title"></h3>
+        <p id="artist"></p>
+      </div>
+
+      <input
+        type="range"
+        class="progress"
+        id="progress"
+        min="0"
+        max="1000"
+        value="0"
+      >
+
+      <div class="times">
+        <span id="current">0:00</span>
+        <span id="duration">0:00</span>
+      </div>
+
+      <div class="controls">
+        <button class="control" onclick="previousSong()">◀</button>
+        <button class="play" id="playButton" onclick="togglePlay()">▶</button>
+        <button class="control" onclick="nextSong()">▶</button>
+      </div>
+
+      <div class="volume">
+        <span>0</span>
+        <input
+          type="range"
+          id="volume"
+          min="0"
+          max="1"
+          step="0.01"
+          value="0.8"
+        >
+        <span>100</span>
+      </div>
+    </div>
+
+    <div class="playlist-panel">
+      <div class="playlist-header">
+        <strong></strong>
+        <span id="count">0 songs</span>
+      </div>
+
+      <div class="playlist" id="playlist">
+        <p class="message"></p>
+      </div>
+    </div>
   </div>
-
-  <input
-    type="range"
-    class="progress"
-    id="progress"
-    min="0"
-    max="1000"
-    value="0"
-  >
-
-  <div class="times">
-    <span id="current">0:00</span>
-    <span id="duration">0:00</span>
-  </div>
-
-  <div class="controls">
-    <button class="control" onclick="previousSong()">◀</button>
-    <button class="play" id="playButton" onclick="togglePlay()">▶</button>
-    <button class="control" onclick="nextSong()">▶</button>
-  </div>
-
-  <div class="volume">
-    <span>0</span>
-    <input
-      type="range"
-      id="volume"
-      min="0"
-      max="1"
-      step="0.01"
-      value="0.8"
-    >
-    <span>100</span>
-  </div>
-
-  <div class="playlist-header">
-    <strong></strong>
-    <span id="count">0 songs</span>
-  </div>
-
-  <div class="playlist" id="playlist">
-    <p class="message"></p>
-  </div>
-
-  <p class="message" id="message">
-    
-  </p>
 
 </div>
 
@@ -349,17 +353,14 @@ async function loadSongs() {
     setStatus("");
 
     if (songs.length) {
-      playSong(0);
-    } else {
-      document.getElementById("message").textContent =
-        "No music files found in the shared folder.";
+      currentIndex = 0;
+      document.getElementById("title").textContent = songs[0].name;
+      renderPlaylist();
     }
 
   } catch (error) {
     console.error(error);
     setStatus("Dropbox error");
-    document.getElementById("message").textContent =
-      error.message;
   }
 }
 // =====================================
@@ -377,7 +378,6 @@ async function playSong(index) {
 
   document.getElementById("title").textContent = song.name;
   document.getElementById("artist").textContent = "";
-  document.getElementById("message").textContent = "";
 
   renderPlaylist();
 
@@ -400,8 +400,6 @@ async function playSong(index) {
     document.getElementById("artist").textContent =
       "";
 
-
-
     updatePlayButton();
 
   } catch (error) {
@@ -412,10 +410,7 @@ async function playSong(index) {
     }
 
     console.error(error);
-
-    document.getElementById("message").textContent =
-      "Could not play song: " + error.message;
-
+    setStatus("Playback failed");
     updatePlayButton();
 
   }
@@ -437,11 +432,16 @@ function togglePlay() {
 
   if (audio.paused) {
 
+    if (!audio.currentSrc) {
+      playSong(currentIndex);
+      return;
+    }
+
     audio.play().catch(error => {
       if (error.name === "AbortError") return;
 
-      document.getElementById("message").textContent =
-        "Playback failed: " + error.message;
+      console.error(error);
+      setStatus("Playback failed");
     });
 
   } else {
@@ -591,10 +591,6 @@ audio.addEventListener("ended", () => {
   } else {
 
     updatePlayButton();
-
-    document.getElementById("message").textContent =
-      "Playlist finished.";
-
   }
 
 });
