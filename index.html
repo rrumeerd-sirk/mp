@@ -191,7 +191,7 @@ button {
 <div class="player">
 
   <div class="header">
-    <h2>♫ Cloud Player</h2>
+    <h2></h2>
     <span class="status" id="status">Connecting...</span>
   </div>
 
@@ -217,13 +217,13 @@ button {
   </div>
 
   <div class="controls">
-    <button class="control" onclick="previousSong()">|◀</button>
+    <button class="control" onclick="previousSong()">◀</button>
     <button class="play" id="playButton" onclick="togglePlay()">▶</button>
-    <button class="control" onclick="nextSong()">▶|</button>
+    <button class="control" onclick="nextSong()">▶</button>
   </div>
 
   <div class="volume">
-    <span>🔈</span>
+    <span>0</span>
     <input
       type="range"
       id="volume"
@@ -232,11 +232,11 @@ button {
       step="0.01"
       value="0.8"
     >
-    <span>🔊</span>
+    <span>100</span>
   </div>
 
   <div class="playlist-header">
-    <strong>Playlist</strong>
+    <strong></strong>
     <span id="count">0 songs</span>
   </div>
 
@@ -376,8 +376,7 @@ async function playSong(index) {
     document.getElementById("artist").textContent =
       "Dropbox Music";
 
-    document.getElementById("message").textContent =
-      "Now playing: " + song.name;
+
 
     updatePlayButton();
 
