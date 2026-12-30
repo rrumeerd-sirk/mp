@@ -298,6 +298,7 @@ const audio = document.getElementById("audio");
 let songs = [];
 let currentIndex = -1;
 let songRequestId = 0;
+let pendingSeek = null;
 
 // =====================================
 // DROPBOX API
@@ -372,6 +373,7 @@ async function playSong(index) {
   if (index < 0 || index >= songs.length) return;
 
   const requestId = ++songRequestId;
+  pendingSeek = null;
   currentIndex = index;
 
   const song = songs[index];
@@ -540,8 +542,10 @@ audio.addEventListener("timeupdate", () => {
 
   if (!Number.isFinite(audio.duration)) return;
 
-  document.getElementById("progress").value =
-    audio.currentTime / audio.duration * 1000;
+  if (pendingSeek === null) {
+    document.getElementById("progress").value =
+      audio.currentTime / audio.duration * 1000;
+  }
 
   document.getElementById("current").textContent =
     formatTime(audio.currentTime);
@@ -557,8 +561,20 @@ document.getElementById("progress").addEventListener(
 
     if (!Number.isFinite(audio.duration)) return;
 
-    audio.currentTime =
-      event.target.value / 1000 * audio.duration;
+    pendingSeek = Number(event.target.value);
+
+  }
+);
+
+document.getElementById("progress").addEventListener(
+  "change",
+  event => {
+
+    if (pendingSeek === null || !Number.isFinite(audio.duration)) return;
+
+    audio.currentTime = pendingSeek / 1000 * audio.duration;
+    event.target.value = pendingSeek;
+    pendingSeek = null;
 
   }
 );

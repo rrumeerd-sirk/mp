@@ -53,8 +53,9 @@ export default {
         audioHeaders.set("Content-Type", audioContentType(path));
         audioHeaders.set("Cache-Control", "private, no-store");
         audioHeaders.set("X-Content-Type-Options", "nosniff");
+        audioHeaders.set("Accept-Ranges", "bytes");
 
-        for (const name of ["Accept-Ranges", "Content-Length", "Content-Range"]) {
+        for (const name of ["Content-Length", "Content-Range"]) {
           const value = response.headers.get(name);
           if (value) audioHeaders.set(name, value);
         }
