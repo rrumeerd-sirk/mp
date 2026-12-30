@@ -406,10 +406,15 @@ async function playSong(index) {
   renderPlaylist();
 
   try {
+    const songPath = song.path_lower || song.id;
+
+    if (!songPath) {
+      throw new Error("Dropbox did not return a path or file ID for this song.");
+    }
 
     const result = await dropboxRequest(
       "files/get_temporary_link",
-      { path: song.path_lower }
+      { path: songPath }
     );
 
     if (requestId !== songRequestId) return;
