@@ -27,7 +27,7 @@ body {
 .player {
   width: 100%;
   max-width: 430px;
-  background: #1b1b27;
+  background: #000000;
   border: 1px solid #30303e;
   border-radius: 22px;
   padding: 25px;
@@ -351,9 +351,8 @@ async function playSong(index) {
   const song = songs[index];
 
   document.getElementById("title").textContent = song.name;
-  document.getElementById("artist").textContent = "Loading...";
-  document.getElementById("message").textContent =
-    "Loading song...";
+  document.getElementById("artist").textContent = "";
+  document.getElementById("message").textContent = "";
 
   renderPlaylist();
 
