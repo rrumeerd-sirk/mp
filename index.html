@@ -269,7 +269,6 @@ const audio = document.getElementById("audio");
 let songs = [];
 let currentIndex = -1;
 let songRequestId = 0;
-let currentAudioUrl = null;
 
 // =====================================
 // DROPBOX API
@@ -285,22 +284,6 @@ function proxyUrl(path) {
   }
 
   return baseUrl + path;
-}
-
-async function proxyError(response) {
-  const responseText = await response.text();
-  let detail = responseText.trim();
-
-  try {
-    const data = JSON.parse(responseText);
-    detail = data.error || data.message || detail;
-  } catch (error) {
-    if (!(error instanceof SyntaxError)) throw error;
-  }
-
-  return new Error(
-    detail || "Proxy request failed: " + response.status
-  );
 }
 
 async function proxyRequest(path) {
@@ -382,23 +365,9 @@ async function playSong(index) {
       throw new Error("Dropbox did not return a path for this song.");
     }
 
-    const response = await fetch(
-      proxyUrl("/api/song?path=" + encodeURIComponent(sharedPath))
+    audio.src = proxyUrl(
+      "/api/song?path=" + encodeURIComponent(sharedPath)
     );
-
-    if (!response.ok) {
-      throw await proxyError(response);
-    }
-
-    const audioBlob = await response.blob();
-
-    if (requestId !== songRequestId) return;
-
-    const audioUrl = URL.createObjectURL(audioBlob);
-    audio.src = audioUrl;
-
-    if (currentAudioUrl) URL.revokeObjectURL(currentAudioUrl);
-    currentAudioUrl = audioUrl;
 
     await audio.play();
 
