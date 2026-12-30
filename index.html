@@ -4,208 +4,184 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MP</title>
+<title>Dropbox Music Player</title>
 
 <style>
 * {
-    box-sizing: border-box;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
 }
 
 body {
-    margin: 0;
-    min-height: 100vh;
-    background: #101014;
-    color: #fff;
-    font-family: Arial, sans-serif;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    padding: 20px;
+  min-height: 100vh;
+  background: #101018;
+  color: white;
+  font-family: Arial, sans-serif;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
 }
 
 .player {
-    width: 100%;
-    max-width: 440px;
-    background: #1b1b22;
-    border: 1px solid #30303a;
-    border-radius: 20px;
-    padding: 28px;
-    box-shadow: 0 15px 50px #0006;
+  width: 100%;
+  max-width: 430px;
+  background: #1b1b27;
+  border: 1px solid #30303e;
+  border-radius: 22px;
+  padding: 25px;
+  box-shadow: 0 15px 50px #0008;
 }
 
-h1 {
-    text-align: center;
-    margin: 0 0 6px;
-    font-size: 26px;
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 25px;
 }
 
-.subtitle {
-    text-align: center;
-    color: #888894;
-    margin-bottom: 28px;
-    font-size: 13px;
+.header h2 {
+  font-size: 21px;
 }
 
-.artwork {
-    width: 190px;
-    height: 190px;
-    border-radius: 18px;
-    margin: 0 auto 25px;
-    background: linear-gradient(135deg, #7148e8, #e34e9a);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 65px;
+.status {
+  font-size: 11px;
+  color: #aaa;
+}
+
+.cover {
+  width: 210px;
+  height: 210px;
+  margin: 10px auto 25px;
+  border-radius: 20px;
+  background: linear-gradient(135deg,#673de6,#c13dbe);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 90px;
+  box-shadow: 0 10px 35px #7738cc55;
 }
 
 .song-info {
-    text-align: center;
-    margin-bottom: 22px;
+  text-align: center;
+  margin-bottom: 25px;
 }
 
-#songTitle {
-    font-size: 19px;
-    font-weight: bold;
-    overflow-wrap: anywhere;
+.song-info h3 {
+  font-size: 19px;
+  margin-bottom: 8px;
+  overflow-wrap: anywhere;
 }
 
-#songStatus {
-    color: #888894;
-    font-size: 13px;
-    margin-top: 6px;
+.song-info p {
+  color: #999;
+  font-size: 13px;
 }
 
-.time-row {
-    display: flex;
-    justify-content: space-between;
-    color: #9999a5;
-    font-size: 12px;
-    margin-bottom: 7px;
+.progress {
+  width: 100%;
+  accent-color: #9c68ff;
+  cursor: pointer;
 }
 
-input[type="range"] {
-    width: 100%;
-    accent-color: #a17aff;
-    cursor: pointer;
+.times {
+  display: flex;
+  justify-content: space-between;
+  color: #aaa;
+  font-size: 11px;
+  margin-top: 8px;
 }
 
 .controls {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 25px;
-    margin: 23px 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 25px;
+  margin: 25px 0;
 }
 
-.controls button {
-    background: none;
-    color: white;
-    border: none;
-    font-size: 25px;
-    cursor: pointer;
+button {
+  border: none;
+  cursor: pointer;
+  color: white;
 }
 
-.controls .play {
-    width: 62px;
-    height: 62px;
-    background: #a17aff;
-    color: white;
-    border-radius: 50%;
-    font-size: 25px;
+.control {
+  background: transparent;
+  font-size: 25px;
 }
 
-.controls button:hover {
-    opacity: .7;
+.play {
+  width: 58px;
+  height: 58px;
+  background: #9258f4;
+  border-radius: 50%;
+  font-size: 24px;
 }
 
-.options {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin: 15px 0 25px;
-    color: #9999a5;
-    font-size: 13px;
+.volume {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 20px 0;
 }
 
-.options button {
-    background: none;
-    color: #9999a5;
-    border: none;
-    cursor: pointer;
-    font-size: 13px;
-}
-
-.options button.active {
-    color: #b69aff;
+.volume input {
+  flex: 1;
+  accent-color: #9c68ff;
 }
 
 .playlist-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 12px;
-}
-
-.playlist-header h2 {
-    font-size: 16px;
-    margin: 0;
-}
-
-#songCount {
-    color: #888894;
-    font-size: 12px;
+  display: flex;
+  justify-content: space-between;
+  margin: 25px 0 12px;
+  font-size: 14px;
 }
 
 .playlist {
-    max-height: 230px;
-    overflow-y: auto;
+  max-height: 210px;
+  overflow-y: auto;
 }
 
-.track {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 12px;
-    border-radius: 10px;
-    cursor: pointer;
-    font-size: 13px;
-    color: #ccc;
-    overflow: hidden;
+.song {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 13px;
+  border-radius: 10px;
+  background: transparent;
+  text-align: left;
 }
 
-.track:hover {
-    background: #292933;
+.song:hover {
+  background: #29283a;
 }
 
-.track.active {
-    background: #302844;
-    color: #b99cff;
+.song.active {
+  background: #36264e;
+  color: #c7a6ff;
 }
 
-.track-number {
-    color: #777;
-    min-width: 20px;
+.song-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+  font-size: 13px;
 }
 
-.track-name {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    flex: 1;
+.song-icon {
+  font-size: 18px;
 }
 
-.loading {
-    color: #888894;
-    text-align: center;
-    padding: 20px;
-    font-size: 13px;
-}
-
-.footer {
-    text-align: center;
-    color: #555560;
-    font-size: 11px;
-    margin-top: 22px;
+.message {
+  color: #999;
+  font-size: 12px;
+  text-align: center;
+  margin-top: 18px;
+  line-height: 1.5;
 }
 </style>
 </head>
@@ -214,331 +190,450 @@ input[type="range"] {
 
 <div class="player">
 
-    <h1>MP Music</h1>
-    <div class="subtitle">Your personal music player</div>
+  <div class="header">
+    <h2>♫ Cloud Player</h2>
+    <span class="status" id="status">Connecting...</span>
+  </div>
 
-    <div class="artwork">♫</div>
+  <div class="cover">♫</div>
 
-    <div class="song-info">
-        <div id="songTitle">Loading music...</div>
-        <div id="songStatus">Please wait</div>
-    </div>
+  <div class="song-info">
+    <h3 id="title">Loading music...</h3>
+    <p id="artist">Dropbox Library</p>
+  </div>
 
-    <audio id="audio"></audio>
+  <input
+    type="range"
+    class="progress"
+    id="progress"
+    min="0"
+    max="1000"
+    value="0"
+  >
 
-    <div class="time-row">
-        <span id="currentTime">0:00</span>
-        <span id="duration">0:00</span>
-    </div>
+  <div class="times">
+    <span id="current">0:00</span>
+    <span id="duration">0:00</span>
+  </div>
 
-    <input type="range" id="progress" min="0" max="1000" value="0">
+  <div class="controls">
+    <button class="control" onclick="previousSong()">|◀</button>
+    <button class="play" id="playButton" onclick="togglePlay()">▶</button>
+    <button class="control" onclick="nextSong()">▶|</button>
+  </div>
 
-    <div class="controls">
-        <button id="prev" title="Previous">⏮</button>
-        <button class="play" id="play" title="Play">▶</button>
-        <button id="next" title="Next">⏭</button>
-    </div>
+  <div class="volume">
+    <span>🔈</span>
+    <input
+      type="range"
+      id="volume"
+      min="0"
+      max="1"
+      step="0.01"
+      value="0.8"
+    >
+    <span>🔊</span>
+  </div>
 
-    <div class="options">
-        <button id="shuffle">🔀 Shuffle</button>
-        <button id="repeat">🔁 Repeat</button>
-    </div>
+  <div class="playlist-header">
+    <strong>Playlist</strong>
+    <span id="count">0 songs</span>
+  </div>
 
-    <div class="playlist-header">
-        <h2>Playlist</h2>
-        <span id="songCount">0 songs</span>
-    </div>
+  <div class="playlist" id="playlist">
+    <p class="message">Loading Dropbox songs...</p>
+  </div>
 
-    <div class="playlist" id="playlist">
-        <div class="loading">Finding your music...</div>
-    </div>
-
-    <div class="footer">MP Music Player</div>
+  <p class="message" id="message">
+    Connecting to Dropbox...
+  </p>
 
 </div>
 
-<script>
-const USER = "rrumeerd-sirk";
-const REPO = "mp";
+<audio id="audio"></audio>
 
-// Leave empty to scan the repository root.
-// Or use something like "music" if your songs are in /music.
-const AUDIO_FOLDER = "";
+<script>
+
+// =====================================
+// DROPBOX CONFIGURATION
+// =====================================
+
+// Paste your NEW Dropbox OAuth access token here.
+const DROPBOX_ACCESS_TOKEN = "sl.u.AG95mNPFBQ3V_7C5XTFgBB-ynZY3228xJ1Ke6-OaXGPNmhMCOp6iysTtcm4b2RcvZXMK1WsEiBG7giNosAUnDesRkbvx-iwc9QYCu01Bd3AUuNgqFyvOl50r7PMaSbl439HLqRPDoax8GeGS9HZw2-6zAs7tUs3NSwAnK6q2Lz2wcsUgYBgLxy6mwAd34Ob1cnKJDl9HQRdcyC256G7HBahTbVPQZumkD9EZlvr3CEux58wRA1eW2TsYUny2dHiFBIp5UWgV-pA61eERSLQPIeX8D6EFWJ38yAq_Mj2KKLn_pzw5mtURpTFBGUCX3AFc9aue-eIaWtNQvWXw7q7lsCdLI56Ba5FmzMjG51mp0tTnjkYIGCR-9tc8w3aIi1CGMbIZU1KwNP6qpoKYLrNUwkeymn4L2bwpM3yfy3mRhuoG_TxShqH-WsOpQ0zfHtNhRl8ykxS0TveLQBOJvT8ffQCjljY3Xtgl6qkE4nHKtKECLGRCaCzzn2CjHg9K84iBBlw2HCMUkwr0x6EMrpc33jjnKrWijhEVeOGf47WsIlROfOBSTsFItlvjS17btNmQ1HKBi3ECmqYDfCFmNu6zvZDN7K9BqC3akj_e3AEUbh3w5g-FvSxnnqEDVSNxgovfEHgyjHZuCQQ0IBXe0E3y0IpnlwFfhwPSlfUe5gsFQgLWeq8uFFi9PjDuBlJlvyfNd0WIZ0ibbFF-UyHoIsJpdeAIlBIsuDQdpxwchXL25U50wyjHNwAVAlY5l3dSs7AGFIhfMegnyUFkydkcpF56a0TcIcPoZfT65EZksru3m5T4ufdPfhldJtsfQQUhzxzyz7JCjuEZzTsvKB0cT6-CKNG5kErC-RMIoe9iLQWYe1EDXwrEuKSRE7eQ1vxKAZh7N-x15h4CAg5uLs-ovhcelSD6hLBoJyher4vT_ynMP-p58OIJzRvfWEunE4QJT8u8UF3LAOb-Ui2frdxzyn6lWjAN2ubi4UTS9KDr0J58BhXzui1Fox5dXpicLMLoBerr1dASdJJD_UhEGNI6efbGRR0A9QfBZYZXae3NaCg0RI_60tShX8ipGCzGL_eZyr4qtCubFmcXZm9hmdUGxm44hJ7L7SCMl3CGtiOdnzTk4BRqc0b3Za-9WhlkuCKWibYAKNFJD-ct22_iP3owXTH5eI2IhxXEiY90BH3meaNGZilZbvyy2A0OY-nWgqOkyDP4lsjItB-uTp0y7tsc29-yefW1iPDMEyJDdFrcisb2wPos2Tzmh5H00ao12DSwbFvB-gCdlHOEdXTY2NUFrM5Qx3tKAvTf_AMNedFufsnWQtSTVrLecB5GgECOczJGJov-qfnEx6SzwadYzQDdYAWr8WQvVslT_qi9hScbPolmz3g6mFgGCLgTXhltq1qoQ5bKyC5fbUVGiGinOPMEp0P3XHfQEhhJf4Y7EnvwqQ3meywjNvVoKJF0HuVxDlBOFyOuLJ1rQII0rVqtaqPRK_OTEPTM";
+
+// Dropbox folder containing your music.
+const MUSIC_FOLDER = "/music";
+
+// =====================================
+// PLAYER VARIABLES
+// =====================================
 
 const audio = document.getElementById("audio");
-const playBtn = document.getElementById("play");
-const progress = document.getElementById("progress");
-const playlist = document.getElementById("playlist");
 
 let songs = [];
-let currentIndex = 0;
-let shuffle = false;
-let repeat = false;
-let isSeeking = false;
+let currentIndex = -1;
 
-function formatTime(seconds) {
-    if (!Number.isFinite(seconds)) return "0:00";
+// =====================================
+// DROPBOX API
+// =====================================
 
-    const mins = Math.floor(seconds / 60);
-    const secs = Math.floor(seconds % 60);
+async function dropboxRequest(endpoint, body) {
 
-    return mins + ":" + String(secs).padStart(2, "0");
+  const response = await fetch(
+    "https://api.dropboxapi.com/2/" + endpoint,
+    {
+      method: "POST",
+      headers: {
+        "Authorization": "Bearer " + DROPBOX_ACCESS_TOKEN,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(body)
+    }
+  );
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(
+      data.error_summary || "Dropbox API error: " + response.status
+    );
+  }
+
+  return data;
 }
+
+// =====================================
+// LOAD SONGS
+// =====================================
 
 async function loadSongs() {
-    try {
-        const repoResponse = await fetch(
-            `https://api.github.com/repos/${USER}/${REPO}`
-        );
 
-        if (!repoResponse.ok) {
-            throw new Error("Could not access GitHub repository.");
-        }
+  if (
+    !DROPBOX_ACCESS_TOKEN ||
+    DROPBOX_ACCESS_TOKEN === "PASTE_YOUR_NEW_TOKEN_HERE"
+  ) {
+    setStatus("Add your Dropbox token");
+    return;
+  }
 
-        const repoData = await repoResponse.json();
-        const branch = repoData.default_branch;
+  try {
 
-        const folder = AUDIO_FOLDER
-            ? AUDIO_FOLDER.replace(/^\/|\/$/g, "")
-            : "";
+    setStatus("Connecting...");
 
-        const apiUrl =
-            `https://api.github.com/repos/${USER}/${REPO}/contents/` +
-            `${folder}?ref=${encodeURIComponent(branch)}`;
+    let result = await dropboxRequest(
+      "files/list_folder",
+      {
+        path: MUSIC_FOLDER,
+        recursive: false,
+        include_non_downloadable: false
+      }
+    );
 
-        const response = await fetch(apiUrl);
+    let files = result.entries || [];
 
-        if (!response.ok) {
-            throw new Error("Could not load the music folder.");
-        }
+    while (result.has_more) {
 
-        const files = await response.json();
+      result = await dropboxRequest(
+        "files/list_folder/continue",
+        { cursor: result.cursor }
+      );
 
-        if (!Array.isArray(files)) {
-            throw new Error("Music folder could not be read.");
-        }
-
-        songs = files
-            .filter(file =>
-                file.type === "file" &&
-                /\.(mp3|wav)$/i.test(file.name)
-            )
-            .sort((a, b) =>
-                a.name.localeCompare(b.name, undefined, {
-                    numeric: true,
-                    sensitivity: "base"
-                })
-            );
-
-        if (songs.length === 0) {
-            playlist.innerHTML =
-                '<div class="loading">No MP3 or WAV files found.</div>';
-            document.getElementById("songTitle").textContent =
-                "No music found";
-            return;
-        }
-
-        renderPlaylist();
-        document.getElementById("songCount").textContent =
-            songs.length + (songs.length === 1 ? " song" : " songs");
-
-        loadSong(0);
-
-    } catch (error) {
-        console.error(error);
-        playlist.innerHTML =
-            '<div class="loading">Error loading music. Check the repository and try again.</div>';
-        document.getElementById("songTitle").textContent =
-            "Could not load music";
-        document.getElementById("songStatus").textContent =
-            error.message;
+      files = files.concat(result.entries || []);
     }
-}
 
-function renderPlaylist() {
-    playlist.innerHTML = "";
-
-    songs.forEach((song, index) => {
-        const item = document.createElement("div");
-        item.className = "track" +
-            (index === currentIndex ? " active" : "");
-
-        const number = document.createElement("span");
-        number.className = "track-number";
-        number.textContent = String(index + 1).padStart(2, "0");
-
-        const name = document.createElement("span");
-        name.className = "track-name";
-        name.textContent = song.name.replace(/\.(mp3|wav)$/i, "");
-
-        item.append(number, name);
-
-        item.addEventListener("click", () => {
-            loadSong(index);
-            playSong();
-        });
-
-        playlist.appendChild(item);
-    });
-}
-
-function loadSong(index) {
-    if (!songs.length) return;
-
-    currentIndex = index;
-
-    const song = songs[index];
-
-    const folder = AUDIO_FOLDER
-        ? AUDIO_FOLDER.replace(/^\/|\/$/g, "") + "/"
-        : "";
-
-    audio.src =
-        `https://raw.githubusercontent.com/${USER}/${REPO}/refs/heads/${encodeURIComponent(
-            document.querySelector("html").dataset.branch || "main"
-        )}/${folder}` +
-        song.name.split("/").map(encodeURIComponent).join("/");
-
-    // Use the actual default branch returned by GitHub.
-    audio.src = song.download_url;
-
-    document.getElementById("songTitle").textContent =
-        song.name.replace(/\.(mp3|wav)$/i, "");
-
-    document.getElementById("songStatus").textContent =
-        "Ready to play";
-
-    progress.value = 0;
-    document.getElementById("currentTime").textContent = "0:00";
-    document.getElementById("duration").textContent = "0:00";
+    songs = files
+      .filter(file =>
+        file[".tag"] === "file" &&
+        /\.(mp3|wav|m4a|ogg|aac|flac|opus)$/i.test(file.name)
+      )
+      .sort((a, b) => a.name.localeCompare(b.name));
 
     renderPlaylist();
-}
 
-async function playSong() {
-    try {
-        await audio.play();
-        playBtn.textContent = "Ⅱ";
-        document.getElementById("songStatus").textContent = "Now playing";
-    } catch (error) {
-        console.error("Playback failed:", error);
-        document.getElementById("songStatus").textContent =
-            "Playback failed";
-    }
-}
+    setStatus("Connected to Dropbox");
 
-function pauseSong() {
-    audio.pause();
-    playBtn.textContent = "▶";
-    document.getElementById("songStatus").textContent = "Paused";
-}
+    document.getElementById("message").textContent =
+      songs.length + " songs loaded successfully.";
 
-playBtn.addEventListener("click", () => {
-    if (audio.paused) {
-        playSong();
+    if (songs.length > 0) {
+      playSong(0);
     } else {
-        pauseSong();
-    }
-});
+      document.getElementById("title").textContent =
+        "No songs found";
 
-document.getElementById("next").addEventListener("click", nextSong);
-document.getElementById("prev").addEventListener("click", previousSong);
+      document.getElementById("message").textContent =
+        "Check that your Dropbox folder contains supported audio files.";
+    }
+
+  } catch (error) {
+
+    console.error(error);
+
+    setStatus("Connection failed");
+
+    document.getElementById("message").textContent =
+      "Error: " + error.message;
+
+  }
+}
+
+// =====================================
+// GET SONG STREAM
+// =====================================
+
+async function playSong(index) {
+
+  if (index < 0 || index >= songs.length) return;
+
+  currentIndex = index;
+
+  const song = songs[index];
+
+  document.getElementById("title").textContent = song.name;
+  document.getElementById("artist").textContent = "Loading...";
+  document.getElementById("message").textContent =
+    "Getting song link...";
+
+  renderPlaylist();
+
+  try {
+
+    const result = await dropboxRequest(
+      "files/get_temporary_link",
+      { path: song.path_lower }
+    );
+
+    audio.src = result.link;
+
+    await audio.play();
+
+    document.getElementById("artist").textContent =
+      "Dropbox Music";
+
+    document.getElementById("message").textContent =
+      "Now playing: " + song.name;
+
+    updatePlayButton();
+
+  } catch (error) {
+
+    console.error(error);
+
+    document.getElementById("message").textContent =
+      "Could not play song: " + error.message;
+
+    updatePlayButton();
+
+  }
+
+}
+
+// =====================================
+// PLAY / PAUSE
+// =====================================
+
+function togglePlay() {
+
+  if (currentIndex === -1) {
+
+    if (songs.length) playSong(0);
+
+    return;
+  }
+
+  if (audio.paused) {
+
+    audio.play().catch(error => {
+      document.getElementById("message").textContent =
+        "Playback failed: " + error.message;
+    });
+
+  } else {
+
+    audio.pause();
+
+  }
+
+  updatePlayButton();
+
+}
+
+function updatePlayButton() {
+
+  document.getElementById("playButton").textContent =
+    audio.paused ? "▶" : "Ⅱ";
+
+}
+
+// =====================================
+// NEXT / PREVIOUS
+// =====================================
 
 function nextSong() {
-    if (!songs.length) return;
 
-    if (shuffle && songs.length > 1) {
-        let next;
-        do {
-            next = Math.floor(Math.random() * songs.length);
-        } while (next === currentIndex);
+  if (!songs.length) return;
 
-        currentIndex = next;
-    } else {
-        currentIndex = (currentIndex + 1) % songs.length;
-    }
+  playSong((currentIndex + 1) % songs.length);
 
-    loadSong(currentIndex);
-    playSong();
 }
 
 function previousSong() {
-    if (!songs.length) return;
 
-    if (audio.currentTime > 3) {
-        audio.currentTime = 0;
-        return;
-    }
+  if (!songs.length) return;
 
-    currentIndex =
-        (currentIndex - 1 + songs.length) % songs.length;
+  if (audio.currentTime > 3) {
 
-    loadSong(currentIndex);
-    playSong();
+    audio.currentTime = 0;
+
+  } else {
+
+    playSong(
+      currentIndex <= 0
+        ? songs.length - 1
+        : currentIndex - 1
+    );
+
+  }
+
 }
 
+// =====================================
+// PLAYLIST
+// =====================================
+
+function renderPlaylist() {
+
+  const playlist = document.getElementById("playlist");
+
+  playlist.innerHTML = "";
+
+  document.getElementById("count").textContent =
+    songs.length + " songs";
+
+  songs.forEach((song, index) => {
+
+    const button = document.createElement("button");
+
+    button.className =
+      "song" + (index === currentIndex ? " active" : "");
+
+    const icon = document.createElement("span");
+    icon.className = "song-icon";
+    icon.textContent =
+      index === currentIndex && !audio.paused ? "♫" : "♪";
+
+    const name = document.createElement("span");
+    name.className = "song-name";
+    name.textContent = song.name;
+
+    button.append(icon, name);
+
+    button.onclick = () => playSong(index);
+
+    playlist.appendChild(button);
+
+  });
+
+}
+
+// =====================================
+// TIME BAR
+// =====================================
+
 audio.addEventListener("timeupdate", () => {
-    if (!isSeeking && Number.isFinite(audio.duration)) {
-        progress.value =
-            (audio.currentTime / audio.duration) * 1000;
-    }
 
-    document.getElementById("currentTime").textContent =
-        formatTime(audio.currentTime);
+  if (!Number.isFinite(audio.duration)) return;
+
+  document.getElementById("progress").value =
+    audio.currentTime / audio.duration * 1000;
+
+  document.getElementById("current").textContent =
+    formatTime(audio.currentTime);
+
+  document.getElementById("duration").textContent =
+    formatTime(audio.duration);
+
 });
 
-audio.addEventListener("loadedmetadata", () => {
-    document.getElementById("duration").textContent =
-        formatTime(audio.duration);
-});
+document.getElementById("progress").addEventListener(
+  "input",
+  event => {
 
-progress.addEventListener("input", () => {
-    isSeeking = true;
+    if (!Number.isFinite(audio.duration)) return;
 
-    if (Number.isFinite(audio.duration)) {
-        const time = (progress.value / 1000) * audio.duration;
-        document.getElementById("currentTime").textContent =
-            formatTime(time);
-    }
-});
+    audio.currentTime =
+      event.target.value / 1000 * audio.duration;
 
-progress.addEventListener("change", () => {
-    if (Number.isFinite(audio.duration)) {
-        audio.currentTime =
-            (progress.value / 1000) * audio.duration;
-    }
+  }
+);
 
-    isSeeking = false;
-});
+// =====================================
+// VOLUME
+// =====================================
+
+document.getElementById("volume").addEventListener(
+  "input",
+  event => {
+
+    audio.volume = Number(event.target.value);
+
+  }
+);
+
+audio.volume = 0.8;
+
+// =====================================
+// AUTOMATIC NEXT SONG
+// =====================================
 
 audio.addEventListener("ended", () => {
-    if (repeat) {
-        audio.currentTime = 0;
-        playSong();
-    } else {
-        nextSong();
-    }
+
+  if (currentIndex < songs.length - 1) {
+
+    nextSong();
+
+  } else {
+
+    updatePlayButton();
+
+    document.getElementById("message").textContent =
+      "Playlist finished.";
+
+  }
+
 });
 
-audio.addEventListener("play", () => {
-    playBtn.textContent = "Ⅱ";
-});
+audio.addEventListener("play", updatePlayButton);
+audio.addEventListener("pause", updatePlayButton);
 
-audio.addEventListener("pause", () => {
-    playBtn.textContent = "▶";
-});
+// =====================================
+// HELPERS
+// =====================================
 
-document.getElementById("shuffle").addEventListener("click", event => {
-    shuffle = !shuffle;
-    event.currentTarget.classList.toggle("active", shuffle);
-});
+function formatTime(seconds) {
 
-document.getElementById("repeat").addEventListener("click", event => {
-    repeat = !repeat;
-    event.currentTarget.classList.toggle("active", repeat);
-});
+  if (!Number.isFinite(seconds)) return "0:00";
+
+  const minutes = Math.floor(seconds / 60);
+
+  const remaining = Math.floor(seconds % 60);
+
+  return minutes + ":" + String(remaining).padStart(2, "0");
+
+}
+
+function setStatus(text) {
+
+  document.getElementById("status").textContent = text;
+
+}
+
+// =====================================
+// START PLAYER
+// =====================================
 
 loadSongs();
+
 </script>
 
 </body>
