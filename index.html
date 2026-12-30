@@ -1,0 +1,545 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MP</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background: #101014;
+    color: #fff;
+    font-family: Arial, sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.player {
+    width: 100%;
+    max-width: 440px;
+    background: #1b1b22;
+    border: 1px solid #30303a;
+    border-radius: 20px;
+    padding: 28px;
+    box-shadow: 0 15px 50px #0006;
+}
+
+h1 {
+    text-align: center;
+    margin: 0 0 6px;
+    font-size: 26px;
+}
+
+.subtitle {
+    text-align: center;
+    color: #888894;
+    margin-bottom: 28px;
+    font-size: 13px;
+}
+
+.artwork {
+    width: 190px;
+    height: 190px;
+    border-radius: 18px;
+    margin: 0 auto 25px;
+    background: linear-gradient(135deg, #7148e8, #e34e9a);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 65px;
+}
+
+.song-info {
+    text-align: center;
+    margin-bottom: 22px;
+}
+
+#songTitle {
+    font-size: 19px;
+    font-weight: bold;
+    overflow-wrap: anywhere;
+}
+
+#songStatus {
+    color: #888894;
+    font-size: 13px;
+    margin-top: 6px;
+}
+
+.time-row {
+    display: flex;
+    justify-content: space-between;
+    color: #9999a5;
+    font-size: 12px;
+    margin-bottom: 7px;
+}
+
+input[type="range"] {
+    width: 100%;
+    accent-color: #a17aff;
+    cursor: pointer;
+}
+
+.controls {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 25px;
+    margin: 23px 0;
+}
+
+.controls button {
+    background: none;
+    color: white;
+    border: none;
+    font-size: 25px;
+    cursor: pointer;
+}
+
+.controls .play {
+    width: 62px;
+    height: 62px;
+    background: #a17aff;
+    color: white;
+    border-radius: 50%;
+    font-size: 25px;
+}
+
+.controls button:hover {
+    opacity: .7;
+}
+
+.options {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 15px 0 25px;
+    color: #9999a5;
+    font-size: 13px;
+}
+
+.options button {
+    background: none;
+    color: #9999a5;
+    border: none;
+    cursor: pointer;
+    font-size: 13px;
+}
+
+.options button.active {
+    color: #b69aff;
+}
+
+.playlist-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+.playlist-header h2 {
+    font-size: 16px;
+    margin: 0;
+}
+
+#songCount {
+    color: #888894;
+    font-size: 12px;
+}
+
+.playlist {
+    max-height: 230px;
+    overflow-y: auto;
+}
+
+.track {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 13px;
+    color: #ccc;
+    overflow: hidden;
+}
+
+.track:hover {
+    background: #292933;
+}
+
+.track.active {
+    background: #302844;
+    color: #b99cff;
+}
+
+.track-number {
+    color: #777;
+    min-width: 20px;
+}
+
+.track-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    flex: 1;
+}
+
+.loading {
+    color: #888894;
+    text-align: center;
+    padding: 20px;
+    font-size: 13px;
+}
+
+.footer {
+    text-align: center;
+    color: #555560;
+    font-size: 11px;
+    margin-top: 22px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="player">
+
+    <h1>MP Music</h1>
+    <div class="subtitle">Your personal music player</div>
+
+    <div class="artwork">♫</div>
+
+    <div class="song-info">
+        <div id="songTitle">Loading music...</div>
+        <div id="songStatus">Please wait</div>
+    </div>
+
+    <audio id="audio"></audio>
+
+    <div class="time-row">
+        <span id="currentTime">0:00</span>
+        <span id="duration">0:00</span>
+    </div>
+
+    <input type="range" id="progress" min="0" max="1000" value="0">
+
+    <div class="controls">
+        <button id="prev" title="Previous">⏮</button>
+        <button class="play" id="play" title="Play">▶</button>
+        <button id="next" title="Next">⏭</button>
+    </div>
+
+    <div class="options">
+        <button id="shuffle">🔀 Shuffle</button>
+        <button id="repeat">🔁 Repeat</button>
+    </div>
+
+    <div class="playlist-header">
+        <h2>Playlist</h2>
+        <span id="songCount">0 songs</span>
+    </div>
+
+    <div class="playlist" id="playlist">
+        <div class="loading">Finding your music...</div>
+    </div>
+
+    <div class="footer">MP Music Player</div>
+
+</div>
+
+<script>
+const USER = "rrumeerd-sirk";
+const REPO = "mp";
+
+// Leave empty to scan the repository root.
+// Or use something like "music" if your songs are in /music.
+const AUDIO_FOLDER = "";
+
+const audio = document.getElementById("audio");
+const playBtn = document.getElementById("play");
+const progress = document.getElementById("progress");
+const playlist = document.getElementById("playlist");
+
+let songs = [];
+let currentIndex = 0;
+let shuffle = false;
+let repeat = false;
+let isSeeking = false;
+
+function formatTime(seconds) {
+    if (!Number.isFinite(seconds)) return "0:00";
+
+    const mins = Math.floor(seconds / 60);
+    const secs = Math.floor(seconds % 60);
+
+    return mins + ":" + String(secs).padStart(2, "0");
+}
+
+async function loadSongs() {
+    try {
+        const repoResponse = await fetch(
+            `https://api.github.com/repos/${USER}/${REPO}`
+        );
+
+        if (!repoResponse.ok) {
+            throw new Error("Could not access GitHub repository.");
+        }
+
+        const repoData = await repoResponse.json();
+        const branch = repoData.default_branch;
+
+        const folder = AUDIO_FOLDER
+            ? AUDIO_FOLDER.replace(/^\/|\/$/g, "")
+            : "";
+
+        const apiUrl =
+            `https://api.github.com/repos/${USER}/${REPO}/contents/` +
+            `${folder}?ref=${encodeURIComponent(branch)}`;
+
+        const response = await fetch(apiUrl);
+
+        if (!response.ok) {
+            throw new Error("Could not load the music folder.");
+        }
+
+        const files = await response.json();
+
+        if (!Array.isArray(files)) {
+            throw new Error("Music folder could not be read.");
+        }
+
+        songs = files
+            .filter(file =>
+                file.type === "file" &&
+                /\.(mp3|wav)$/i.test(file.name)
+            )
+            .sort((a, b) =>
+                a.name.localeCompare(b.name, undefined, {
+                    numeric: true,
+                    sensitivity: "base"
+                })
+            );
+
+        if (songs.length === 0) {
+            playlist.innerHTML =
+                '<div class="loading">No MP3 or WAV files found.</div>';
+            document.getElementById("songTitle").textContent =
+                "No music found";
+            return;
+        }
+
+        renderPlaylist();
+        document.getElementById("songCount").textContent =
+            songs.length + (songs.length === 1 ? " song" : " songs");
+
+        loadSong(0);
+
+    } catch (error) {
+        console.error(error);
+        playlist.innerHTML =
+            '<div class="loading">Error loading music. Check the repository and try again.</div>';
+        document.getElementById("songTitle").textContent =
+            "Could not load music";
+        document.getElementById("songStatus").textContent =
+            error.message;
+    }
+}
+
+function renderPlaylist() {
+    playlist.innerHTML = "";
+
+    songs.forEach((song, index) => {
+        const item = document.createElement("div");
+        item.className = "track" +
+            (index === currentIndex ? " active" : "");
+
+        const number = document.createElement("span");
+        number.className = "track-number";
+        number.textContent = String(index + 1).padStart(2, "0");
+
+        const name = document.createElement("span");
+        name.className = "track-name";
+        name.textContent = song.name.replace(/\.(mp3|wav)$/i, "");
+
+        item.append(number, name);
+
+        item.addEventListener("click", () => {
+            loadSong(index);
+            playSong();
+        });
+
+        playlist.appendChild(item);
+    });
+}
+
+function loadSong(index) {
+    if (!songs.length) return;
+
+    currentIndex = index;
+
+    const song = songs[index];
+
+    const folder = AUDIO_FOLDER
+        ? AUDIO_FOLDER.replace(/^\/|\/$/g, "") + "/"
+        : "";
+
+    audio.src =
+        `https://raw.githubusercontent.com/${USER}/${REPO}/refs/heads/${encodeURIComponent(
+            document.querySelector("html").dataset.branch || "main"
+        )}/${folder}` +
+        song.name.split("/").map(encodeURIComponent).join("/");
+
+    // Use the actual default branch returned by GitHub.
+    audio.src = song.download_url;
+
+    document.getElementById("songTitle").textContent =
+        song.name.replace(/\.(mp3|wav)$/i, "");
+
+    document.getElementById("songStatus").textContent =
+        "Ready to play";
+
+    progress.value = 0;
+    document.getElementById("currentTime").textContent = "0:00";
+    document.getElementById("duration").textContent = "0:00";
+
+    renderPlaylist();
+}
+
+async function playSong() {
+    try {
+        await audio.play();
+        playBtn.textContent = "Ⅱ";
+        document.getElementById("songStatus").textContent = "Now playing";
+    } catch (error) {
+        console.error("Playback failed:", error);
+        document.getElementById("songStatus").textContent =
+            "Playback failed";
+    }
+}
+
+function pauseSong() {
+    audio.pause();
+    playBtn.textContent = "▶";
+    document.getElementById("songStatus").textContent = "Paused";
+}
+
+playBtn.addEventListener("click", () => {
+    if (audio.paused) {
+        playSong();
+    } else {
+        pauseSong();
+    }
+});
+
+document.getElementById("next").addEventListener("click", nextSong);
+document.getElementById("prev").addEventListener("click", previousSong);
+
+function nextSong() {
+    if (!songs.length) return;
+
+    if (shuffle && songs.length > 1) {
+        let next;
+        do {
+            next = Math.floor(Math.random() * songs.length);
+        } while (next === currentIndex);
+
+        currentIndex = next;
+    } else {
+        currentIndex = (currentIndex + 1) % songs.length;
+    }
+
+    loadSong(currentIndex);
+    playSong();
+}
+
+function previousSong() {
+    if (!songs.length) return;
+
+    if (audio.currentTime > 3) {
+        audio.currentTime = 0;
+        return;
+    }
+
+    currentIndex =
+        (currentIndex - 1 + songs.length) % songs.length;
+
+    loadSong(currentIndex);
+    playSong();
+}
+
+audio.addEventListener("timeupdate", () => {
+    if (!isSeeking && Number.isFinite(audio.duration)) {
+        progress.value =
+            (audio.currentTime / audio.duration) * 1000;
+    }
+
+    document.getElementById("currentTime").textContent =
+        formatTime(audio.currentTime);
+});
+
+audio.addEventListener("loadedmetadata", () => {
+    document.getElementById("duration").textContent =
+        formatTime(audio.duration);
+});
+
+progress.addEventListener("input", () => {
+    isSeeking = true;
+
+    if (Number.isFinite(audio.duration)) {
+        const time = (progress.value / 1000) * audio.duration;
+        document.getElementById("currentTime").textContent =
+            formatTime(time);
+    }
+});
+
+progress.addEventListener("change", () => {
+    if (Number.isFinite(audio.duration)) {
+        audio.currentTime =
+            (progress.value / 1000) * audio.duration;
+    }
+
+    isSeeking = false;
+});
+
+audio.addEventListener("ended", () => {
+    if (repeat) {
+        audio.currentTime = 0;
+        playSong();
+    } else {
+        nextSong();
+    }
+});
+
+audio.addEventListener("play", () => {
+    playBtn.textContent = "Ⅱ";
+});
+
+audio.addEventListener("pause", () => {
+    playBtn.textContent = "▶";
+});
+
+document.getElementById("shuffle").addEventListener("click", event => {
+    shuffle = !shuffle;
+    event.currentTarget.classList.toggle("active", shuffle);
+});
+
+document.getElementById("repeat").addEventListener("click", event => {
+    repeat = !repeat;
+    event.currentTarget.classList.toggle("active", repeat);
+});
+
+loadSongs();
+</script>
+
+</body>
+</html>
