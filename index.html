@@ -26,12 +26,25 @@ body {
 
 .player {
   width: 100%;
-  max-width: 430px;
+  max-width: 900px;
   background: #000000;
   border: 1px solid #000000;
   border-radius: 22px;
   padding: 25px;
   box-shadow: 0 15px 50px #0008;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: 30px;
+  align-items: start;
+}
+
+.header {
+  grid-column: 1 / -1;
+}
+
+.playlist-header,
+.playlist {
+  grid-column: 2;
 }
 
 .header {
@@ -182,6 +195,18 @@ button {
   text-align: center;
   margin-top: 18px;
   line-height: 1.5;
+}
+
+@media (max-width: 640px) {
+  .player {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .header,
+  .playlist-header,
+  .playlist {
+    grid-column: 1;
+  }
 }
 </style>
 </head>
