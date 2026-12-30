@@ -15,7 +15,7 @@
 
 body {
   min-height: 100vh;
-  background: #101018;
+  background: #000000;
   color: white;
   font-family: Arial, sans-serif;
   display: flex;
@@ -192,7 +192,7 @@ button {
 
   <div class="header">
     <h2></h2>
-    <span class="status" id="status">Connecting...</span>
+    <span class="status" id="status"></span>
   </div>
 
   <div class="cover"></div>
@@ -241,11 +241,11 @@ button {
   </div>
 
   <div class="playlist" id="playlist">
-    <p class="message">Loading Dropbox songs...</p>
+    <p class="message"></p>
   </div>
 
   <p class="message" id="message">
-    Connecting to Dropbox...
+    
   </p>
 
 </div>
@@ -314,14 +314,14 @@ async function proxyRequest(path) {
 
 async function loadSongs() {
   try {
-    setStatus("Loading Dropbox music...");
+    setStatus("");
 
     const result = await proxyRequest("/api/songs");
     songs = result.entries || [];
 
     renderPlaylist();
 
-    setStatus("Dropbox connected");
+    setStatus("");
 
     if (songs.length) {
       playSong(0);
@@ -374,7 +374,7 @@ async function playSong(index) {
     if (requestId !== songRequestId) return;
 
     document.getElementById("artist").textContent =
-      "Dropbox Music";
+      "";
 
 
 
