@@ -272,6 +272,7 @@ const audio = document.getElementById("audio");
 
 let songs = [];
 let currentIndex = -1;
+let songRequestId = 0;
 
 // =====================================
 // DROPBOX API
@@ -365,6 +366,7 @@ async function playSong(index) {
 
   if (index < 0 || index >= songs.length) return;
 
+  const requestId = ++songRequestId;
   currentIndex = index;
 
   const song = songs[index];
@@ -383,9 +385,13 @@ async function playSong(index) {
       { path: song.path_lower }
     );
 
+    if (requestId !== songRequestId) return;
+
     audio.src = result.link;
 
     await audio.play();
+
+    if (requestId !== songRequestId) return;
 
     document.getElementById("artist").textContent =
       "Dropbox Music";
@@ -396,6 +402,11 @@ async function playSong(index) {
     updatePlayButton();
 
   } catch (error) {
+
+    if (requestId !== songRequestId || error.name === "AbortError") {
+      updatePlayButton();
+      return;
+    }
 
     console.error(error);
 
@@ -424,6 +435,8 @@ function togglePlay() {
   if (audio.paused) {
 
     audio.play().catch(error => {
+      if (error.name === "AbortError") return;
+
       document.getElementById("message").textContent =
         "Playback failed: " + error.message;
     });
