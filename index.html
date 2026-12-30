@@ -273,6 +273,7 @@ const audio = document.getElementById("audio");
 let songs = [];
 let currentIndex = -1;
 let songRequestId = 0;
+let currentAudioUrl = null;
 
 // =====================================
 // DROPBOX API
@@ -401,25 +402,61 @@ async function playSong(index) {
   document.getElementById("title").textContent = song.name;
   document.getElementById("artist").textContent = "Loading...";
   document.getElementById("message").textContent =
-    "Getting song link...";
+    "Loading song...";
 
   renderPlaylist();
 
   try {
-    const songPath = song.path_lower || song.id;
+    const sharedPath =
+      song.path_display || song.path_lower || (song.name ? "/" + song.name : "");
 
-    if (!songPath) {
-      throw new Error("Dropbox did not return a path or file ID for this song.");
+    if (!sharedPath) {
+      throw new Error("Dropbox did not return a path for this song.");
     }
 
-    const result = await dropboxRequest(
-      "files/get_temporary_link",
-      { path: songPath }
+    const response = await fetch(
+      "https://content.dropboxapi.com/2/sharing/get_shared_link_file",
+      {
+        method: "POST",
+        headers: {
+          "Authorization": "Bearer " + DROPBOX_ACCESS_TOKEN,
+          "Dropbox-API-Arg": JSON.stringify({
+            url: DROPBOX_SHARED_FOLDER,
+            path: sharedPath
+          }),
+          "Content-Type": "application/octet-stream"
+        }
+      }
     );
+
+    if (!response.ok) {
+      const responseText = await response.text();
+      let detail = responseText.trim();
+
+      try {
+        const errorData = JSON.parse(responseText);
+        detail = errorData.error_summary ||
+          (typeof errorData.error === "string" ? errorData.error : detail);
+      } catch (error) {
+        if (!(error instanceof SyntaxError)) throw error;
+      }
+
+      throw new Error(
+        detail
+          ? "Dropbox API error (" + response.status + "): " + detail
+          : "Dropbox API error: " + response.status
+      );
+    }
+
+    const audioBlob = await response.blob();
 
     if (requestId !== songRequestId) return;
 
-    audio.src = result.link;
+    const audioUrl = URL.createObjectURL(audioBlob);
+    audio.src = audioUrl;
+
+    if (currentAudioUrl) URL.revokeObjectURL(currentAudioUrl);
+    currentAudioUrl = audioUrl;
 
     await audio.play();
 
