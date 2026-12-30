@@ -423,7 +423,9 @@ async function playSong(index) {
           "Dropbox-API-Arg": JSON.stringify({
             url: DROPBOX_SHARED_FOLDER,
             path: sharedPath
-          }),
+          }).replace(/[\u007f-\uffff]/g, character =>
+            "\\u" + character.charCodeAt(0).toString(16).padStart(4, "0")
+          ),
           "Content-Type": "application/octet-stream"
         }
       }
