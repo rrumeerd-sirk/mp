@@ -292,11 +292,38 @@ async function dropboxRequest(endpoint, body) {
     }
   );
 
-  const data = await response.json();
+  const responseText = await response.text();
+  let data;
+
+  try {
+    data = JSON.parse(responseText);
+  } catch {
+    if (response.ok) {
+      throw new Error(
+        "Dropbox returned an invalid JSON response (" +
+          response.status + ")"
+      );
+    }
+
+    const detail = responseText.trim();
+    throw new Error(
+      detail
+        ? "Dropbox API error (" + response.status + "): " + detail
+        : "Dropbox API error: " + response.status
+    );
+  }
 
   if (!response.ok) {
+    const apiError = data && typeof data === "object" ? data : {};
+    const detail = apiError.error_summary ||
+      (typeof apiError.error === "string"
+        ? apiError.error
+        : apiError.error
+          ? JSON.stringify(apiError.error)
+          : "");
+
     throw new Error(
-      data.error_summary || "Dropbox API error: " + response.status
+      detail || "Dropbox API error: " + response.status
     );
   }
 
