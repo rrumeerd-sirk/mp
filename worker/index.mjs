@@ -44,11 +44,20 @@ export default {
           return jsonResponse({ error: "Invalid song path." }, 400, headers);
         }
 
-        const response = await downloadSong(path, env);
+        const response = await downloadSong(
+          path,
+          env,
+          request.headers.get("Range")
+        );
         const audioHeaders = new Headers(headers);
         audioHeaders.set("Content-Type", audioContentType(path));
         audioHeaders.set("Cache-Control", "private, no-store");
         audioHeaders.set("X-Content-Type-Options", "nosniff");
+
+        for (const name of ["Accept-Ranges", "Content-Length", "Content-Range"]) {
+          const value = response.headers.get(name);
+          if (value) audioHeaders.set(name, value);
+        }
 
         return new Response(response.body, {
           status: response.status,
@@ -141,7 +150,7 @@ async function dropboxJson(endpoint, body, env) {
   return data;
 }
 
-async function downloadSong(path, env) {
+async function downloadSong(path, env, range) {
   const apiArg = JSON.stringify({
     url: env.DROPBOX_SHARED_FOLDER,
     path
@@ -149,13 +158,17 @@ async function downloadSong(path, env) {
     "\\u" + character.charCodeAt(0).toString(16).padStart(4, "0")
   );
 
+  const headers = {
+    "Authorization": "Bearer " + env.DROPBOX_ACCESS_TOKEN,
+    "Dropbox-API-Arg": apiArg,
+    "Content-Type": "application/octet-stream"
+  };
+
+  if (range) headers.Range = range;
+
   const response = await fetch(DROPBOX_CONTENT_URL, {
     method: "POST",
-    headers: {
-      "Authorization": "Bearer " + env.DROPBOX_ACCESS_TOKEN,
-      "Dropbox-API-Arg": apiArg,
-      "Content-Type": "application/octet-stream"
-    }
+    headers
   });
 
   if (!response.ok) {
