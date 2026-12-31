@@ -147,6 +147,15 @@ button {
   font-size: 25px;
 }
 
+.shuffle.active {
+  color: #ffffff;
+  opacity: 1;
+}
+
+.shuffle {
+  opacity: 0.55;
+}
+
 .play {
   width: 58px;
   height: 58px;
@@ -270,6 +279,13 @@ button {
         <button class="control" onclick="previousSong()">◀</button>
         <button class="play" id="playButton" onclick="togglePlay()">▶</button>
         <button class="control" onclick="nextSong()">▶</button>
+        <button
+          class="control shuffle"
+          id="shuffleButton"
+          aria-label="Shuffle off"
+          aria-pressed="false"
+          onclick="toggleShuffle()"
+        >🔀</button>
       </div>
 
       <div class="volume">
@@ -320,6 +336,7 @@ let songs = [];
 let currentIndex = -1;
 let songRequestId = 0;
 let pendingSeek = null;
+let shuffleEnabled = false;
 
 // =====================================
 // DROPBOX API
@@ -493,7 +510,29 @@ function nextSong() {
 
   if (!songs.length) return;
 
+  if (shuffleEnabled && songs.length > 1) {
+    let nextIndex = Math.floor(Math.random() * (songs.length - 1));
+    if (nextIndex >= currentIndex) nextIndex += 1;
+
+    playSong(nextIndex);
+    return;
+  }
+
   playSong((currentIndex + 1) % songs.length);
+
+}
+
+function toggleShuffle() {
+
+  shuffleEnabled = !shuffleEnabled;
+
+  const button = document.getElementById("shuffleButton");
+  button.classList.toggle("active", shuffleEnabled);
+  button.setAttribute("aria-pressed", String(shuffleEnabled));
+  button.setAttribute(
+    "aria-label",
+    shuffleEnabled ? "Shuffle on" : "Shuffle off"
+  );
 
 }
 
