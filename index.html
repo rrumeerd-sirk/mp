@@ -376,7 +376,8 @@ async function loadSongs() {
 
     if (songs.length) {
       currentIndex = 0;
-      document.getElementById("title").textContent = songs[0].name;
+      document.getElementById("title").textContent =
+        displaySongName(songs[0].name);
       renderPlaylist();
     }
 
@@ -399,7 +400,7 @@ async function playSong(index) {
 
   const song = songs[index];
 
-  document.getElementById("title").textContent = song.name;
+  document.getElementById("title").textContent = displaySongName(song.name);
   document.getElementById("artist").textContent = "";
 
   renderPlaylist();
@@ -543,7 +544,7 @@ function renderPlaylist() {
 
     const name = document.createElement("span");
     name.className = "song-name";
-    name.textContent = song.name;
+    name.textContent = displaySongName(song.name);
 
     button.append(icon, name);
 
@@ -638,6 +639,10 @@ audio.addEventListener("pause", updatePlayButton);
 // =====================================
 // HELPERS
 // =====================================
+
+function displaySongName(name) {
+  return name.replace(/\.(mp3|wav)$/i, "");
+}
 
 function formatTime(seconds) {
 
