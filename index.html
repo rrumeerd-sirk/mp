@@ -47,12 +47,18 @@ body {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 30px;
-  align-items: start;
+  align-items: stretch;
 }
 
 .player-controls,
 .playlist-panel {
   min-width: 0;
+}
+
+.playlist-panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
 }
 
 .header {
@@ -161,7 +167,8 @@ button {
 }
 
 .playlist {
-  max-height: 210px;
+  flex: 1;
+  min-height: 0;
   overflow-y: auto;
 }
 
@@ -208,6 +215,11 @@ button {
 @media (max-width: 640px) {
   .player-layout {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .playlist {
+    flex: initial;
+    max-height: 210px;
   }
 }
 </style>
