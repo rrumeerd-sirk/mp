@@ -14,28 +14,35 @@
 }
 
 body {
-  min-height: 100vh;
+  height: 100vh;
+  height: 100dvh;
   background: #000000;
   color: white;
   font-family: Arial, sans-serif;
   display: flex;
   justify-content: center;
   align-items: center;
-  padding: 20px;
+  padding: 24px;
+  overflow: hidden;
 }
 
 .player {
   width: 100%;
-  max-width: 900px;
+  max-width: min(900px, calc((100vw - 48px) / 1.2));
+  height: calc((100vh - 48px) / 1.2);
+  height: calc((100dvh - 48px) / 1.2);
   background: #000000;
   border: 1px solid #000000;
   border-radius: 22px;
   padding: 25px;
   box-shadow: 0 15px 50px #0008;
+  zoom: 1.2;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
   column-gap: 30px;
   align-items: start;
+  overflow: hidden;
 }
 
 .header {
@@ -44,6 +51,7 @@ body {
 
 .player-layout {
   grid-column: 1 / -1;
+  min-height: 0;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 30px;
@@ -215,6 +223,7 @@ button {
 @media (max-width: 640px) {
   .player-layout {
     grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, auto) minmax(0, 1fr);
   }
 
   .playlist {
